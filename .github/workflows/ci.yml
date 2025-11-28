@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      VITE_LOG_API: "http://localhost:8001"
+      VITE_JOINT_API: "http://localhost:8000"
+      VITE_JOINT_WS_URL: "ws://localhost:8000/ws/joints"
+
+    steps:
+      # 1) Checkout
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2) Build FRONT
+      - name: Build frontend Docker image
+        run: |
+          docker build \
+            --build-arg VITE_LOG_API=$VITE_LOG_API \
+            --build-arg VITE_JOINT_API=$VITE_JOINT_API \
+            --build-arg VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL \
+            -t viewer-frontend:latest ./front
+
+      # 3) Build joint-service
+      - name: Build joint-service Docker image
+        run: |
+          docker build -t joint-service:latest ./joints
+
+      # 4) Build log-service
+      - name: Build log-service Docker image
+        run: |
+          docker build -t log-service:latest ./logs
+
+      # 5) Build database
+      - name: Build database Docker image
+        run: |
+          docker build -t local-db:latest ./database
+
+      # 6) docker-compose.prod config 테스트
+      - name: Validate docker-compose config
+        run: |
+          docker compose -f docker-compose.yaml -f docker-compose.prod.yaml config
+
+      # 7) docker-compose.prod 전체 빌드 테스트
+      - name: Build docker-compose.prod
+        run: |
+          docker compose -f docker-compose.yaml -f docker-compose.prod.yaml build
+
+      # 8) Release ZIP 생성
+      - name: Prepare Release ZIP
+        run: |
+          mkdir release
+          cp docker-compose.yaml docker-compose.dev.yaml docker-compose.prod.yaml release/
+          cp -r joints logs front database release/
+          cd release
+          zip -r ../release.zip .
+
+      # 9) GitHub Artifact 업로드
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: release.zip
