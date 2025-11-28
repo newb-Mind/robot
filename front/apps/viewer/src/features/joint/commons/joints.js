@@ -1,0 +1,1 @@
+export const JOINT_NAMES = ["base", "shoulder", "elbow", "wrist1", "wrist2", "wrist3"];

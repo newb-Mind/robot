@@ -1,0 +1,15 @@
+# PostgreSQL DB 파일 제외
+database/data/
+
+# Node modules 제외
+node_modules/
+front/node_modules/
+front/apps/viewer/node_modules/
+front/packages/*/node_modules/
+
+# build output
+front/apps/viewer/dist/
+
+# Python cache
+**/__pycache__/
+*.pyc

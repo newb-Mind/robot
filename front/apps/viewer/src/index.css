@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@source "../../../packages/components";
+
+@theme {
+    --color-background: var(--color-slate-950);
+    --color-background-muted: var(--color-slate-700);
+    --color-border: var(--color-gray-600);
+}

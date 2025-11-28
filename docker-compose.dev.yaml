@@ -1,0 +1,41 @@
+services:
+  # DB 설정 오버라이드 (이전과 동일)
+  database:
+    ports:
+      - "${HOST_PORT_DATABASE}:5432"
+    env_file:
+      - .env.dev
+
+  joints-be:
+    volumes:
+      - ./joints:/usr/src/app:delegated
+      - /usr/local/lib/python3.11/site-packages
+    ports:
+      - "${HOST_PORT_JOINT}:8000"
+    command: [ "python", "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000" ]
+    env_file:
+      - .env.dev
+  logs-be:
+    ports:
+      - "${HOST_PORT_LOG}:8000"
+    volumes:
+      - ./logs:/usr/src/app:delegated
+      - /usr/local/lib/python3.11/site-packages
+    command: [ "python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
+    env_file:
+      - .env.dev
+
+  front:
+    build:
+      target: dev
+    volumes:
+      - ./front:/app:delegated
+      - /app/node_modules
+    ports:
+      - "${HOST_PORT_FRONTEND}:3000"
+    # 개발 서버 명령어로 대체 (nodemon 또는 pnpm run dev 등 핫 리로드를 지원하는 스크립트)
+    command: [ "bash" ]
+    stdin_open: true # -i
+    tty: true
+    env_file:
+      - .env.dev

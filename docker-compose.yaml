@@ -1,0 +1,40 @@
+services:
+  # 1. PostgreSQL 데이터베이스 (Dockerfile 빌드)
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: log-db
+    restart: always
+    volumes:
+      - ./database/data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  joints-be:
+    build:
+      context: ./joints
+      dockerfile: Dockerfile
+    container_name: joints-service
+    networks:
+      - app-network
+
+  logs-be:
+    build:
+      context: ./logs
+      dockerfile: Dockerfile
+    container_name: logs-service
+    networks:
+      - app-network
+
+  front:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    container_name: front-service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
