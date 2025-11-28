@@ -2,7 +2,8 @@
 FROM postgres:16
 
 # 초기 schema / seed 넣고 싶으면 여기에 복사
-#COPY init/*.sql /docker-entrypoint-initdb.d/
+COPY init/*.sql /docker-entrypoint-initdb.d/
+
 ARG POSTGRES_USER
 ARG POSTGRES_PASSWORD
 ARG POSTGRES_DB

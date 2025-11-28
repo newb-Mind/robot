@@ -6,8 +6,12 @@ services:
       dockerfile: Dockerfile
     container_name: log-db
     restart: always
-    volumes:
-      - ./database/data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB} # 만들 DB 이름
+      POSTGRES_USER: ${POSTGRES_USER} # 유저 이름
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # 비밀번호 (아무거나, 근데 빈 문자열은 안 됨)
+    # volumes:
+    # - ./database/data:/var/lib/postgresql/data
     networks:
       - app-network
 
@@ -16,6 +20,8 @@ services:
       context: ./joints
       dockerfile: Dockerfile
     container_name: joints-service
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
     networks:
       - app-network
 
@@ -24,6 +30,8 @@ services:
       context: ./logs
       dockerfile: Dockerfile
     container_name: logs-service
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
     networks:
       - app-network
 

@@ -3,7 +3,8 @@ name: CI
 on:
   push:
     branches: ["main"]
-
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,15 +28,38 @@ jobs:
             --build-arg VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL \
             -t viewer-frontend:latest ./front
 
-      # 3) Build joint-service
-      - name: Build joint-service Docker image
+      - name: DEBUG – list builder image
         run: |
-          docker build -t joint-service:latest ./joints
+          docker build \
+            --build-arg VITE_LOG_API=$VITE_LOG_API \
+            --build-arg VITE_JOINT_API=$VITE_JOINT_API \
+            --build-arg VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL \
+            -t debug-front:latest ./front
 
-      # 4) Build log-service
-      - name: Build log-service Docker image
+          id=$(docker create debug-front:latest)
+          docker cp $id:/app ./debug-app
+          docker rm $id
+
+          echo "=== FILE TREE ==="
+          ls -R ./debug-app
+
+      # -) Extract frontend dist
+      - name: Extract frontend dist
         run: |
-          docker build -t log-service:latest ./logs
+          id=$(docker create viewer-frontend:latest)
+          docker cp $id:/app ./front-dist
+          docker rm $id
+
+
+      # 3) Build joint-be
+      - name: Build joint-be Docker image
+        run: |
+          docker build -t joint-be:latest ./joints
+
+      # 4) Build log-be
+      - name: Build log-be Docker image
+        run: |
+          docker build -t log-be:latest ./logs
 
       # 5) Build database
       - name: Build database Docker image
@@ -56,8 +80,18 @@ jobs:
       - name: Prepare Release ZIP
         run: |
           mkdir release
-          cp docker-compose.yaml docker-compose.dev.yaml docker-compose.prod.yaml release/
+          cp docker-compose.yaml  docker-compose.prod.yaml release/
+
+          # backend services
           cp -r joints logs front database release/
+
+          # frontend: dist only
+          mkdir -p release/front/dist
+          cp -r front-dist/* release/front/dist
+
+          # env example (optional)
+          if [ -f ".env.example" ]; then cp .env.example release/; fi
+
           cd release
           zip -r ../release.zip .
 
@@ -67,3 +101,21 @@ jobs:
         with:
           name: release-package
           path: release.zip
+
+  #  GitHub Release 자동 생성       
+  release:
+      needs: build
+      runs-on: ubuntu-latest
+
+      steps:
+        - uses: actions/download-artifact@v4
+          with:
+            name: release-package
+            path: .
+
+        - name: Create GitHub Release
+          uses: softprops/action-gh-release@v2
+          with:
+            tag_name: v${{ github.run_number }}
+            name: "Release v${{ github.run_number }}"
+            files: release.zip

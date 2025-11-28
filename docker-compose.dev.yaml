@@ -3,8 +3,6 @@ services:
   database:
     ports:
       - "${HOST_PORT_DATABASE}:5432"
-    env_file:
-      - .env.dev
 
   joints-be:
     volumes:
@@ -13,8 +11,7 @@ services:
     ports:
       - "${HOST_PORT_JOINT}:8000"
     command: [ "python", "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000" ]
-    env_file:
-      - .env.dev
+
   logs-be:
     ports:
       - "${HOST_PORT_LOG}:8000"
@@ -22,8 +19,6 @@ services:
       - ./logs:/usr/src/app:delegated
       - /usr/local/lib/python3.11/site-packages
     command: [ "python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
-    env_file:
-      - .env.dev
 
   front:
     build:
@@ -37,5 +32,3 @@ services:
     command: [ "bash" ]
     stdin_open: true # -i
     tty: true
-    env_file:
-      - .env.dev
