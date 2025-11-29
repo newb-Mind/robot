@@ -53,8 +53,8 @@ export default function useJointWebSocket({
 
 
   useEffect(() => {
-    if (!enabled) {
-      // WebSocket 완전 종료
+    console.log(enabledRef.current, enabled, 'test')
+    if (!enabledRef.current) {
       console.log("[WS] disabled by user");
       onLiveChange?.(WS_STATUS.OFF);
       retryRef.current = 0;
@@ -70,7 +70,7 @@ export default function useJointWebSocket({
       // 이미 연결 중이거나, 연결이 완료된 상태면 재연결 시도 안함
       if (wsRef.current && (wsRef.current.readyState === WebSocket.CONNECTING || wsRef.current.readyState === WebSocket.OPEN)) return;
 
-
+      console.log("커넥터")
       const ws = new WebSocket(url);
       wsRef.current = ws;
 
@@ -111,8 +111,6 @@ export default function useJointWebSocket({
         if (!enabledRef.current) return;
 
         retryRef.current += 1;
-
-
         if (retryRef.current > maxRetries) {
           console.warn("[WS] Max retry limit reached");
           onLiveChange?.(WS_STATUS.OFF);
@@ -122,6 +120,7 @@ export default function useJointWebSocket({
         }
 
         timerRef.current = setTimeout(connect, retryInterval);
+        console.log('timeout 생성..', timerRef.current)
       };
 
       ws.onerror = (e) => {
@@ -143,6 +142,9 @@ export default function useJointWebSocket({
     connect(); // 최초 연결 시도
 
     return () => {
+      console.log("clear", wsRef.current, timerRef.current)
+      enabledRef.current = false;
+      onLiveChange?.(false)
       // 컴포넌트 언마운트 또는 dependency 변경 시 클린업
       clearTimeout(openTimerRef.current);
       clearTimeout(timerRef.current);

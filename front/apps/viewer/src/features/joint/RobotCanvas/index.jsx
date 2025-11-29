@@ -13,21 +13,19 @@ import { createThreeContext } from "./basic";
 export default function RobotCanvas({ joints }) {
     const containerRef = useRef(null);
     const robotRef = useRef(null);
-    const mountedRef = useRef(false);
+    // const mountedRef = useRef(false);
     const [robotLoaded, setRobotLoaded] = useState(false);
 
-  
+
     useEffect(() => {
-        if (mountedRef.current) return;
-        mountedRef.current = true;
+        // if (mountedRef.current) return;
+        // mountedRef.current = true;
 
         if (!containerRef.current) return;
         const width = containerRef.current.clientWidth;
         const height = containerRef.current.clientHeight;
 
         const { scene, camera, renderer, controls } = createThreeContext({ container: containerRef.current, width, height })
-
-
 
         scene.add(getRing());
 
@@ -104,19 +102,24 @@ export default function RobotCanvas({ joints }) {
         };
         renderLoop();
 
+        const handleResize = (e) => {
 
-        const handleResize = () => {
             if (!containerRef.current) return;
             const w = containerRef.current.clientWidth;
             const h = containerRef.current.clientHeight;
+
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
+
         };
-        window.addEventListener("resize", handleResize);
+
+        window.addEventListener('resize', handleResize);
+
 
         return () => {
-            window.removeEventListener("resize", handleResize);
+            window.removeEventListener('resize', handleResize);
+
             if (containerRef.current && renderer.domElement) {
                 containerRef.current.removeChild(renderer.domElement);
             }

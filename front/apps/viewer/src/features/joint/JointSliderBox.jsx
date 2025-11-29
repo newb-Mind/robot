@@ -83,7 +83,7 @@ export default function JointSliderBox() {
                 {/* WS ON/OFF */}
                 <Toggle
                     checked={isAutoConnected}
-                    onChange={(checked) => dispatch(wsChangeAutoConnected())}
+                    onChange={(checked) => dispatch(wsChangeAutoConnected(!isAutoConnected))}
                 />
             </div>
         </div>

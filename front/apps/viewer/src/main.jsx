@@ -9,11 +9,9 @@ import { Provider } from "react-redux";
 import { ToastProvider } from '@repo/components/toast/ToastProvider.jsx';
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ToastProvider>
-      <Provider store={store}>
-        <App />
-      </Provider>
-    </ToastProvider>
-  </StrictMode>,
+  <ToastProvider>
+    <Provider store={store}>
+      <App />
+    </Provider>
+  </ToastProvider>
 )

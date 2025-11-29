@@ -8,8 +8,6 @@ export default function DateRangePicker({ value = { start: null, end: null }, on
     const wrapperRef = useRef(null);
     const [open, setOpen] = useState(false);
 
-    console.log(value)
-
     const [internalRange, setInternalRange] = useState({
         start: value?.start || null,
         end: value?.end || null,

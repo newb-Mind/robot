@@ -24,10 +24,12 @@ export default function App() {
           📜 Log Viewer
         </TabButton>
       </div>
-      <main className="flex-1 flex justify-center overflow-hidden p-6">
-        {page == 'log' ? <div className="w-full max-w-6xl flex flex-col flex-1 overflow-hidden">
+      <main className="flex-1 flex h-full w-full justify-center overflow-hidden  ">
+        {page == 'log' ? <div className="w-full max-w-6xl flex flex-col flex-1 h-full overflow-hidden p-6">
           <LogViewerPage />
-        </div> : <JointViewerPage />}
+        </div> : <div className="w-full h-full flex flex-1 overflow-hidden p-6">
+          <JointViewerPage />
+        </div>}
 
       </main>
     </div>

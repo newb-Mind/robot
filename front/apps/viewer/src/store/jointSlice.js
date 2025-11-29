@@ -134,8 +134,8 @@ const slice = createSlice({
       }
     },
 
-    wsChangeAutoConnected(state) {
-      state.isAutoConnected = !state.isAutoConnected;
+    wsChangeAutoConnected(state, action) {
+      state.isAutoConnected = action.payload;
     },
 
 

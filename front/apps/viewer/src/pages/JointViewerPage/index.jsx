@@ -2,15 +2,15 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import RobotCanvas from "../../features/joint/RobotCanvas";
-// RobotCanvas
+
 import {
 
   fetchInitialJoints,
   wsUpdate,
   wsSetStatus,
-
   wsChangeAutoConnected,
   receiveJointData,
+  WS_STATUS,
 
 } from "../../store/jointSlice";
 import useJointWebSocket from "./useJointWebSocket";
@@ -35,6 +35,7 @@ export default function JointViewerPage() {
     mode
   } = useSelector((state) => state.joint);
 
+
   useJointWebSocket({
     url: JOINT_WS_URL,
     enabled: isAutoConnected,
@@ -45,6 +46,14 @@ export default function JointViewerPage() {
     onLiveChange: (live) => dispatch(wsSetStatus(live)),
     onUpdate: (data) => dispatch(wsUpdate(data)),
   });
+  useEffect(() => {
+    return () => {
+
+
+      dispatch(wsChangeAutoConnected(false))
+      dispatch(wsSetStatus(WS_STATUS.OFF))
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -74,12 +83,12 @@ export default function JointViewerPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-5rem)] bg-slate-950 border border-slate-800 rounded-3xl flex overflow-hidden w-full">
-      <div className="flex-1 relative text-white">
+    <div className="h-full w-full flex-1  bg-slate-950 border border-slate-800 rounded-3xl flex overflow-hidden">
+      <div className="flex-1 h-full relative text-white overflow-hidden min-w-0">
         <RobotCanvas joints={joints} />
       </div>
 
-      <aside className="w-130 bg-slate-900 border-l border-slate-800 p-4 flex flex-col">
+      <aside className="w-130 min-w-130 bg-slate-900 border-l border-slate-800 p-4 flex flex-col">
         <JointSliderBox />
       </aside>
 
