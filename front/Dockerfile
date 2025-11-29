@@ -29,12 +29,12 @@ CMD ["bash"]
 # ============================
 FROM deps AS builder
 
-# 🌟 1. ARG 변수 재선언 (필수)
+# # 🌟 1. ARG 변수 재선언 (필수)
 ARG VITE_LOG_API
 ARG VITE_JOINT_API
 ARG VITE_JOINT_WS_URL
 
-# 🌟 2. ENV 설정은 그대로 두고 (pnpm build가 읽을 수 있도록)
+# # 🌟 2. ENV 설정은 그대로 두고 (pnpm build가 읽을 수 있도록)
 ENV VITE_LOG_API=$VITE_LOG_API
 ENV VITE_JOINT_API=$VITE_JOINT_API
 ENV VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL

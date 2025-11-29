@@ -1,13 +1,9 @@
 services:
-  # DB 설정 오버라이드 (이전과 동일)
   database:
     ports:
       - "${HOST_PORT_DATABASE}:5432"
 
   joints-be:
-    depends_on:
-      - database
-      - logs-be
     volumes:
       - ./joints:/usr/src/app:delegated
       - /usr/local/lib/python3.11/site-packages
@@ -16,8 +12,6 @@ services:
     command: [ "python", "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000" ]
 
   logs-be:
-    depends_on:
-      - database
     ports:
       - "${HOST_PORT_LOG}:8000"
     volumes:
@@ -32,16 +26,11 @@ services:
       VITE_LOG_API: ${VITE_LOG_API}
       VITE_JOINT_API: ${VITE_JOINT_API}
       VITE_JOINT_WS_URL: ${VITE_JOINT_WS_URL}
-    depends_on:
-      - joints-be
-      - logs-be
-
     volumes:
       - ./front:/app:delegated
       - /app/node_modules
     ports:
       - "${HOST_PORT_FRONTEND}:3000"
-    # 개발 서버 명령어로 대체 (nodemon 또는 pnpm run dev 등 핫 리로드를 지원하는 스크립트)
     command: [ "bash" ]
     stdin_open: true # -i
     tty: true

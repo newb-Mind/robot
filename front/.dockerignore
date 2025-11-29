@@ -1,37 +1,22 @@
-# Node & pnpm
-node_modules
-node_modules/
-.pnpm-store
-npm-debug.log*
-pnpm-debug.log*
+# Node modules
+**/node_modules
+**/.pnpm-store
+**/.vite
+**/.vite-temp
+
+# Local env
+.env
+.env.local
 
 # Build outputs
 dist
 build
-out
-.next
+**/dist
+**/build
 
-# Env
-.env
-.env.*
-
-# Testing
-coverage
-.nyc_output
-
-# Cache
-.cache
-*.tmp
-*.temp
+# OS files
+.DS_Store
 
 # IDE
 .vscode
 .idea
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Python cache
-__pycache__/
-*.pyc

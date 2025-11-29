@@ -28,21 +28,6 @@ jobs:
             --build-arg VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL \
             -t viewer-frontend:latest ./front
 
-      - name: DEBUG – list builder image
-        run: |
-          docker build \
-            --build-arg VITE_LOG_API=$VITE_LOG_API \
-            --build-arg VITE_JOINT_API=$VITE_JOINT_API \
-            --build-arg VITE_JOINT_WS_URL=$VITE_JOINT_WS_URL \
-            -t debug-front:latest ./front
-
-          id=$(docker create debug-front:latest)
-          docker cp $id:/app ./debug-app
-          docker rm $id
-
-          echo "=== FILE TREE ==="
-          ls -R ./debug-app
-
       # -) Extract frontend dist
       - name: Extract frontend dist
         run: |

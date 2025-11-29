@@ -12,12 +12,13 @@ from app.schemas import LogCreate, LogResponse,LogListResponse
 
 router = APIRouter(prefix="/api/logs", tags=["Logs"])
 
-@router.post("", response_model=LogResponse)
+@router.post("",summary="로그 등록", response_model=LogResponse)
 async def write_log(data:LogCreate, db: AsyncSession = Depends(get_db)):
  
     return await create_log(db, data)
 
-@router.get("", response_model=LogListResponse)
+@router.get("",  summary="로그 조회(필터링 및 Pagination 지원)",
+response_model=LogListResponse)
 async def list_logs(
     service: str = "all",
     level: str = "all",
@@ -46,7 +47,7 @@ async def list_logs(
         total=total
     )
 
-@router.get("/export")
+@router.get("/export",summary="로그 CSV 추출",)
 async def export_logs_csv(
     service: str = "all",
     level: str = "all",

@@ -12,22 +12,24 @@ from app.state import latest_joints
 
 router = APIRouter(prefix="/api/joints", tags=["Joint"])
 
-
-async def send_error_log(idx: int, value: float):
-    url = f"{settings.LOG_SERVICE_URL}/api/logs"
-    payload = {
+def get_invalid_range_msg(idx:int,value:float)-> dict: 
+    return( {
         "service": "joint-service",
         "level": "ERROR",
         "event": "joint.out_of_range",
         "message": f"Joint[{idx}] out of range: {value}",
         "ts": datetime.utcnow().isoformat() + "Z"
-    }
+    })
+    
+
+async def send_error_log(payload:dict):
+    url = f"{settings.LOG_SERVICE_URL}"
+    print(url)
     try:
         async with httpx.AsyncClient(timeout=2) as client:
             await client.post(url, json=payload)
     except:
         pass
-
 
 @router.get("/",
             summary="조인트 현재 값 조회",
@@ -66,7 +68,7 @@ async def update_joints(body: JointUpdate, db: AsyncSession = Depends(get_db)):
     # 1) 범위 체크 + 오류 시 log-service로 전송
     for idx, v in enumerate(body.joints):
         if v < -360 or v > 360:
-            await send_error_log(idx, v)
+            await send_error_log(get_invalid_range_msg(idx, v))
             raise HTTPException(
                 status_code=400,
                 detail=f"Joint[{idx}] out_of_range: {v}"

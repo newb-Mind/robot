@@ -1,6 +1,9 @@
 import asyncio
+import string
 from fastapi import FastAPI,WebSocket
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select, desc
 
 from app.db import init_models, SessionLocal
@@ -10,7 +13,8 @@ from app.models import JointRecord
 from app.state import latest_joints, update_ws_random_state
 from datetime import datetime
 from app.config import settings
-
+from app.routes.joints import send_error_log
+from starlette import status
 app = FastAPI(
       title="Joint Service API",
     version="1.0.0",
@@ -47,6 +51,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+def get_invalid_format_msg(err:string)-> dict:
+    return( {
+        "service": "joint-service",
+        "level": "ERROR",
+        "event": "joint.out_of_range",
+        "message": err,
+        "ts": datetime.utcnow().isoformat() + "Z"
+    })
+    
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc: RequestValidationError):
+    errors = exc.errors()
+    for err in errors:
+        loc = err["loc"]
+        msg = err["msg"]
+        await send_error_log(get_invalid_format_msg(msg))
+
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content={"detail": "Invalid joints payload", "errors": errors},
+    )
+
 
 @app.on_event("startup")
 async def on_startup():
