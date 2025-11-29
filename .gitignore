@@ -1,15 +1,34 @@
-# PostgreSQL DB 파일 제외
+# ====== Database ======
 database/data/
 
-# Node modules 제외
+# ====== Node / pnpm ======
+**/node_modules/
 node_modules/
 front/node_modules/
 front/apps/viewer/node_modules/
-front/packages/*/node_modules/
+front/packasges/commponents/node_modules/
+**/.pnpm-store/
 
-# build output
+# ====== Frontend build output ======
 front/apps/viewer/dist/
+dist/
+build/
+out/
 
-# Python cache
+# ====== Python ======
 **/__pycache__/
 *.pyc
+
+# ====== Env ======
+.env
+
+# ====== Logs ======
+*.log
+
+# ====== System files ======
+.DS_Store
+Thumbs.db
+
+# ====== IDE ======
+.vscode/
+.idea/

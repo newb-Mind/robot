@@ -8,7 +8,8 @@ export default function CalendarPanel({ start, end, onSelect }) {
     const { year, month, days, prevMonth, nextMonth } = useCalendar();
     const [hoverDate, setHoverDate] = useState(null);
     const handleDayClick = (day) => {
-        const selected = new Date(year, month, day).toISOString();
+        const date = new Date(year, month, day);
+        const selected = date.toISOString();
 
         if (!start || (start && end)) {
             onSelect({
@@ -20,15 +21,18 @@ export default function CalendarPanel({ start, end, onSelect }) {
 
         if (start && !end) {
             if (selected < start) {
+                const stateDate = new Date(start)
+                stateDate.setHours(23, 59, 59, 999)
                 onSelect({
 
                     start: selected,
-                    end: start,
+                    end: stateDate.toISOString(),
                 });
             } else {
+                date.setHours(23, 59, 59, 999)
                 onSelect({
                     start,
-                    end: selected,
+                    end: date.toISOString(),
                 });
             }
         }

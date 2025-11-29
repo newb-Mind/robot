@@ -5,6 +5,9 @@ services:
       - "${HOST_PORT_DATABASE}:5432"
 
   joints-be:
+    depends_on:
+      - database
+      - logs-be
     volumes:
       - ./joints:/usr/src/app:delegated
       - /usr/local/lib/python3.11/site-packages
@@ -13,6 +16,8 @@ services:
     command: [ "python", "-m", "uvicorn", "app.main:app", "--reload", "--host", "0.0.0.0", "--port", "8000" ]
 
   logs-be:
+    depends_on:
+      - database
     ports:
       - "${HOST_PORT_LOG}:8000"
     volumes:
@@ -23,6 +28,14 @@ services:
   front:
     build:
       target: dev
+    environment:
+      VITE_LOG_API: ${VITE_LOG_API}
+      VITE_JOINT_API: ${VITE_JOINT_API}
+      VITE_JOINT_WS_URL: ${VITE_JOINT_WS_URL}
+    depends_on:
+      - joints-be
+      - logs-be
+
     volumes:
       - ./front:/app:delegated
       - /app/node_modules

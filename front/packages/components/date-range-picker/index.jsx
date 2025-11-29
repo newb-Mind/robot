@@ -8,7 +8,7 @@ export default function DateRangePicker({ value = { start: null, end: null }, on
     const wrapperRef = useRef(null);
     const [open, setOpen] = useState(false);
 
-
+    console.log(value)
 
     const [internalRange, setInternalRange] = useState({
         start: value?.start || null,
@@ -136,7 +136,10 @@ export default function DateRangePicker({ value = { start: null, end: null }, on
 function DateRangeBox({ range }) {
     const format = (date) => {
         if (!date) return "";
-        return new Date(date).toISOString().split("T")[0];
+        const d = new Date(date);
+        const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+
+        return kst.toISOString().split("T")[0];
     };
     return <div>
         {range.start ? format(range.start) : "Start"}
